@@ -1,0 +1,52 @@
+.pick, .event {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font: 455 15px/1.42 var(--font-sans);
+  font-optical-sizing: auto;
+  letter-spacing: -.018em;
+  color: var(--ink);
+}
+.pick { grid-template-columns: auto minmax(0, 1fr); column-gap: 13px; padding-top: 5px; }
+.pick > svg { margin-top: 3px; color: var(--tint); }
+.pick strong, .event strong { font-weight: 555; font-size: 18px; letter-spacing: -.028em; }
+.pick p, .event p, .event small, .pick small { margin: 4px 0 0; color: var(--quiet); }
+.event small, .pick small { font-size: 14px; }
+.event { border-radius: 17px; padding: 16px; background: var(--muted-surface); }
+.event [role=alert], .pick [role=alert] { color: var(--tint); }
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-top: 4px;
+  font-weight: 525;
+  font-size: 14px;
+}
+.actions a, .actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  color: var(--tint);
+  text-decoration: none;
+}
+.term { display: block; }
+.actions .delivery {
+  padding: 0 12px 0 9px;
+  border-radius: 14px;
+  background: var(--muted-surface);
+  gap: 8px;
+  transition: background-color .16s;
+}
+.pick:has(.delivery) .actions { margin-top: 12px; }
+.actions .primary { padding-inline: 15px; border-radius: 14px; background: var(--tint); color: #111; }
+.actions button:disabled { opacity: .58; }
+@media (hover: hover) {
+  .actions :is(button, a):not(:disabled):hover { color: var(--ink); }
+  .actions .delivery:hover { background: var(--hover); }
+  .actions button.primary:not(:disabled):hover { background: #ddd; color: #111; }
+}

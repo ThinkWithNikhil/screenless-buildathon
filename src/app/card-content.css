@@ -1,0 +1,644 @@
+/* OpenUI lays a carousel out in fixed pixels. Size its slots from the actual
+   card, so the same answer fits a column, a full board and reading focus. */
+.sl-output .openui-intelligent-carousel {
+  container: sl-carousel / inline-size;
+  width: 100%;
+}
+.sl-output .openui-intelligent-carousel-track[data-mask] {
+  --slots: 1;
+  --gutter: 10px;
+  flex: 1;
+  min-width: 0;
+  /* The kit writes the requested gap inline. The track and the slot
+     calculation need to use exactly the same interval. */
+  gap: var(--gutter) !important;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.sl-output .openui-intelligent-carousel-item {
+  --slot-width: calc((100% + var(--gutter)) / var(--slots) - var(--gutter));
+  flex: 0 0 var(--slot-width);
+  max-width: 100%;
+  scroll-snap-align: start;
+}
+@supports (flex-basis: round(down, 1.5px, 1px)) {
+  /* The arrow handler scrolls to the integer offsetLeft of a child. Keep
+     every start on the same pixel grid so Previous can always move back. */
+  .sl-output .openui-intelligent-carousel-item { flex-basis: round(down, var(--slot-width), 1px); }
+}
+
+/* Reserve both arrow lanes only when needed, even on the first render
+   before OpenUI measures the track. No navigation covers a name or photo. */
+.sl-output .openui-intelligent-carousel-track:has(> :nth-child(2)) { margin-inline: 34px; }
+@container sl-carousel (width >= 380px) {
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(2)) { --slots: 2; }
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(2):last-child) { margin-inline: 0; }
+}
+@container sl-carousel (width >= 560px) {
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(3)) { --slots: 3; }
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(3):last-child) { margin-inline: 0; }
+}
+@container sl-carousel (width >= 750px) {
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(4)) { --slots: 4; }
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(4):last-child) { margin-inline: 0; }
+}
+@container sl-carousel (width >= 940px) {
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(5)) { --slots: 5; }
+  .sl-output .openui-intelligent-carousel-track:has(> :nth-child(5):last-child) { margin-inline: 0; }
+}
+.sl-output .openui-intelligent-carousel .openui-carousel-button { display: flex; }
+.sl-output .openui-intelligent-carousel .openui-carousel-button-left { left: -5px; }
+.sl-output .openui-intelligent-carousel .openui-carousel-button-right { right: -5px; }
+@media (pointer: coarse) {
+  .sl-output .openui-carousel-button button { position: relative; }
+  .sl-output .openui-carousel-button button::after { content: ""; position: absolute; inset: -5px; }
+}
+.sl-output .openui-intelligent-carousel-item > .openui-intelligent-card { padding: 12px; }
+.sl-output .openui-intelligent-carousel-item .openui-intelligent-photo { max-height: min(26dvh, 240px); }
+
+/* Long values wrap within their cell. Numeric columns stay intact. For a
+   very wide table or code block only that element moves horizontally. */
+.sl-output :is(.openui-intelligent-box, .openui-intelligent-grid, .openui-intelligent-code) { max-width: 100%; }
+.sl-output :is(.openui-table-container, .openui-intelligent-markdown-table-scroll, pre) {
+  min-width: 0;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.sl-output :is(.openui-table, .openui-intelligent-markdown-table) :is(th,td) {
+  padding: 8px 10px;
+  min-width: 8ch;
+  font-variant-numeric: tabular-nums;
+}
+.sl-output :is(.openui-table, .openui-intelligent-markdown-table) :is(th,td):not(.openui-table-cell--align-right) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Size the portrait against this block, including when it is just one
+   column of a mosaic. Its reserved area doesn't depend on image decoding. */
+.sl-spotlight, .sl-sequence {
+  container: sl-detail / inline-size;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font: 455 15px/1.4 var(--font-sans);
+  font-optical-sizing: auto;
+  font-variation-settings: normal;
+  letter-spacing: -.014em;
+}
+.sl-profile, .sl-profile-copy {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: start;
+  gap: 14px;
+}
+.sl-profile-copy { container: sl-facts / inline-size; }
+.sl-profile-copy p { max-width: 60ch; text-wrap: pretty; }
+.sl-profile-copy dl { font-size: 14px; }
+.sl-profile-copy dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--stroke);
+}
+.sl-profile-copy dl > div:last-child { padding-block-end: 0; }
+.sl-profile-copy dt { display: flex; gap: 7px; flex-shrink: 0; max-width: 44%; color: var(--quiet); }
+.sl-profile-copy dt svg { flex: none; margin-top: 2px; }
+.sl-profile-copy dd { min-width: 0; text-align: end; font-variant-numeric: tabular-nums; }
+/* Read short facts horizontally only when the text column itself has
+   room. A portrait can narrow that column even on a wide card. */
+@container sl-facts (width >= 392px) {
+  .sl-profile-copy dl[data-compact] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  .sl-profile-copy dl[data-compact="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sl-profile-copy dl[data-compact] > div {
+    flex-direction: column;
+    align-items: start;
+    justify-content: start;
+    gap: 4px;
+    padding-block: 11px 0;
+  }
+  .sl-profile-copy dl[data-compact] dt { font-size: 13px; max-width: 100%; }
+  .sl-profile-copy dl[data-compact] dd {
+    text-align: start;
+    max-width: 100%;
+    font-size: clamp(16px, 3.7cqw, 20px);
+    font-weight: 510;
+    line-height: 1.2;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+}
+/* A continuous line relates times to their events. The optional detail
+   expands below its own event without opening another card. */
+.sl-sequence {
+  --axis: clamp(78px, 23cqw, 112px);
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.sl-sequence li { position: relative; }
+.sl-sequence li::before, .sl-sequence li::after { content: ""; }
+.sl-sequence li::before, .sl-sequence li::after, .sl-step-symbol {
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: var(--axis);
+}
+.sl-sequence li:not(:last-child)::before { top: 26px; bottom: -19px; width: 1px; background: #ffffff36; }
+.sl-sequence li:has(> .sl-step-symbol)::before { top: 35px; }
+.sl-sequence li:has(+ li > .sl-step-symbol)::before { bottom: -10px; }
+.sl-step-symbol {
+  top: 14px;
+  margin-inline-start: -8px;
+  color: var(--quiet);
+  transition: color .15s;
+}
+.sl-sequence li:is(:first-child, :has(details[open])) > .sl-step-symbol { color: var(--ink); }
+.sl-sequence li:not(:has(> .sl-step-symbol))::after {
+  top: 19px;
+  margin-inline-start: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--quiet);
+  background: var(--paper);
+}
+.sl-sequence li:is(:first-child, :has(details[open]))::after { background: var(--ink); border-color: var(--ink); }
+.sl-sequence li > div, .sl-sequence summary {
+  display: grid;
+  grid-template-columns: calc(var(--axis) - 18px) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 18px;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.sl-sequence summary { cursor: pointer; list-style: none; border-radius: 6px; }
+.sl-sequence summary::-webkit-details-marker { display: none; }
+.sl-sequence summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.sl-sequence :is(summary, li > div) > span { font-size: 13px; color: var(--quiet); }
+.sl-sequence strong { padding-inline-start: 17px; font-variation-settings: normal; font-weight: 490; }
+.sl-sequence summary svg { align-self: start; margin-top: 2px; color: var(--quiet); transition: transform .16s var(--ease); }
+.sl-sequence details[open] summary svg { transform: rotate(180deg); }
+.sl-sequence p { padding-block-end: 12px; padding-inline: calc(var(--axis) + 17px) 8px; color: var(--quiet); font-size: 14px; text-wrap: pretty; }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-sequence details[open] p { animation: sl-show-event .17s var(--ease); }
+  @keyframes sl-show-event { from { opacity: 0; translate: 0 -3px; } }
+}
+@container sl-detail (width < 300px) {
+  .sl-sequence li { --axis: 9px; }
+  .sl-sequence li > div, .sl-sequence summary { padding-inline-start: 26px; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .sl-sequence p { padding-inline-start: 26px; }
+  .sl-sequence strong { padding-inline-start: 0; grid-row: 2; }
+  .sl-sequence summary svg { grid-row: 1 / 3; grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-sequence svg { transition: none; }
+}
+
+.sl-trend {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink);
+  font: 470 13px/1.35 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.sl-trend figcaption, .sl-period {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--quiet);
+}
+.sl-trend figcaption strong {
+  color: var(--ink);
+  font-size: clamp(30px, 10cqw, 44px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 510;
+}
+.sl-trend small { color: var(--quiet); font-size: .5em; letter-spacing: -.02em; }
+.sl-trend span:last-child { text-align: end; }
+.sl-trace { position: relative; height: clamp(76px, 27cqw, 138px); margin: 10px 7px 5px; }
+.sl-trace svg { display: block; width: 100%; height: 100%; }
+.sl-trace i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px #ffffff26;
+}
+.sl-trace input[type=range] {
+  position: absolute;
+  inset: 0 -7px;
+  width: calc(100% + 14px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.sl-trace:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 6px; }
+.sl-sequence li:has(details[open]) > .sl-step-symbol { filter: drop-shadow(0 0 5px #ffffff50); }
+.sl-sequence li:has(details[open]) strong { font-weight: 610; }
+.sl-sequence summary:hover > svg, .sl-sequence details[open] summary > span { color: var(--ink); }
+@container sl-detail (width >= 300px) {
+  .sl-sequence li { --axis: clamp(82px, 20cqw, 100px); }
+  .sl-sequence :is(summary, li > div) > span { text-align: end; padding-inline-end: 5px; }
+  .sl-sequence strong { padding-inline-start: 22px; font-size: 16px; letter-spacing: -.025em; }
+  .sl-sequence p { padding-inline-start: calc(var(--axis) + 22px); max-width: 65ch; }
+}
+.sl-sequence .sl-photograph {
+  margin: 0 0 14px 26px;
+  width: calc(100% - 26px);
+  max-width: 440px;
+  min-height: 0;
+  aspect-ratio: 2;
+}
+.sl-sequence .sl-photograph[data-state=failed] { aspect-ratio: auto; }
+@container sl-detail (width >= 300px) {
+  .sl-sequence .sl-photograph {
+    margin-inline-start: calc(var(--axis) + 22px);
+    width: calc(100% - var(--axis) - 22px);
+  }
+}
+
+/* The host defines the route. Each stop remains a real independent link. */
+.sl-map-stop, .sl-map-route, .sl-comparison button:not(.sl-photo-open) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font: 515 14px/1.3 var(--font-sans);
+  font-optical-sizing: auto;
+  letter-spacing: -.012em;
+  text-decoration: none;
+  border-radius: 9px;
+  transition: color .15s, background-color .15s;
+}
+.sl-map-stop { margin-inline-start: calc(var(--axis) + 22px); }
+.sl-map-route { width: fit-content; padding: 0 14px; background: var(--muted-surface); }
+.sl-map-route svg:first-child { margin-inline-end: 2px; }
+.sl-sequence .sl-photograph:has(+ .sl-map-stop) { margin-bottom: 3px; }
+.sl-sequence p:has(+ .sl-map-stop) { padding-bottom: 0; }
+@container sl-detail (width < 300px) {
+  .sl-sequence .sl-map-stop { margin-inline-start: 26px; }
+}
+
+.sl-place-pick, .sl-comparison {
+  min-width: 0;
+  width: 100%;
+  container: sl-choice / inline-size;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font: 455 15px/1.35 var(--font-sans);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.015em;
+}
+.sl-place-body { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+@container sl-choice (width >= 414px) {
+  .sl-place-body:has(> .sl-photograph:not([data-state=failed])) {
+    grid-template-columns: minmax(0, min(32%, 190px)) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .sl-place-body > .sl-photograph:not([data-state=failed]) {
+    margin-block-start: 4px;
+    aspect-ratio: 1.25;
+    min-height: 112px;
+  }
+}
+
+/* One pair of headings and a common baseline for each measure, even
+   when a narrow card would otherwise need to pan across a third column. */
+.sl-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.sl-comparison :is(th,td) { text-align: start; vertical-align: top; }
+.sl-comparison :is(thead th, td):first-child { padding-inline-end: clamp(8px, 2cqw, 16px); }
+.sl-comparison :is(thead th, td):last-child { padding-inline-start: clamp(8px, 2cqw, 16px); }
+.sl-comparison thead th {
+  font-size: clamp(17px, 4cqw, 22px);
+  font-weight: 535;
+  letter-spacing: -.032em;
+  line-height: 1.18;
+  padding-block-end: 12px;
+  text-wrap: balance;
+}
+.sl-comparison thead small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: -.008em;
+  color: var(--quiet);
+}
+.sl-comparison .sl-photograph, .sl-comparison .sl-photograph[data-state=failed] {
+  height: clamp(80px, 24cqw, min(155px, 19dvh));
+  min-height: 0;
+  aspect-ratio: auto;
+  margin-bottom: 10px;
+}
+.sl-comparison tbody th {
+  border-top: 1px solid var(--stroke);
+  color: var(--quiet);
+  padding-block: 8px 3px;
+  font-size: 13px;
+  font-weight: 460;
+}
+.sl-comparison td { padding-block-end: 10px; font-weight: 485; }
+.sl-comparison td > span, .sl-comparison td i {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: #ffffff1a;
+}
+.sl-comparison td > span { margin-top: 6px; }
+.sl-comparison td i { background: #eeece6; }
+.sl-comparison td:last-child i { background: #adb9c9; }
+.sl-comparison button:not(.sl-photo-open) {
+  padding-inline: 10px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.sl-comparison button:not(.sl-photo-open)[aria-pressed=true] { color: var(--ink); background: var(--muted-surface); }
+@media (hover: hover) {
+  .sl-comparison button:not(.sl-photo-open):hover, .sl-map-route:hover { background: var(--hover); color: var(--ink); }
+  .sl-map-stop:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sl-comparison td i { transform-origin: left; animation: sl-grow .24s var(--ease); }
+  @keyframes sl-grow { from { transform: scaleX(0); } }
+}
+
+/* A single origin and destination serve all departures. Keep the path
+   schematic, using only evidence supplied by the individual options. */
+.sl-travel, .sl-recipe {
+  container: sl-guide / inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font: 455 15px/1.4 var(--font-sans);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.014em;
+  overflow-wrap: anywhere;
+}
+.sl-travel ul, .sl-method { list-style: none; }
+.sl-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-block: 6px 22px;
+}
+.sl-route strong {
+  font-size: clamp(17px, 4.7cqw, 28px);
+  font-weight: 510;
+  line-height: 1.12;
+  letter-spacing: -.034em;
+  text-wrap: balance;
+}
+.sl-route[data-codes=true] strong { font-size: clamp(21px, 8.8cqw, 48px); letter-spacing: -.046em; }
+.sl-route strong:last-child { text-align: right; }
+.sl-route-leg { text-align: center; }
+.sl-route-leg small { display: block; color: var(--quiet); font-size: 13px; margin-top: -6px; }
+.sl-route-arc {
+  --baseline: 11px;
+  display: block;
+  position: relative;
+  padding-top: 5px;
+}
+.sl-route-arc[data-mode=flight] { --baseline: 35px; }
+.sl-route-arc::before, .sl-route-arc::after {
+  content: "";
+  position: absolute;
+  top: var(--baseline);
+  left: 2%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  border-radius: 50%;
+}
+.sl-route-arc::after { left: 98%; }
+.sl-route-arc svg:first-child { width: 100%; height: 36px; opacity: .54; }
+.sl-route-arc svg:last-child {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 4px var(--paper);
+  border-radius: 50%;
+}
+.sl-route-arc[data-mode=flight] svg:last-child { rotate: 45deg; }
+.sl-travel li { border-top: 1px solid var(--stroke); }
+.sl-travel li > :is(a,div) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 13px;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.sl-travel li:last-child > :is(a,div) { padding-bottom: 4px; }
+.sl-travel li span { flex: 1; min-width: 0; }
+.sl-travel li small {
+  display: block;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 440;
+  margin-top: 3px;
+}
+.sl-travel li strong {
+  max-width: 46%;
+  font-size: clamp(16px, 3.8cqw, 22px);
+  font-weight: 535;
+  letter-spacing: -.024em;
+  text-align: end;
+  text-wrap: balance;
+}
+.sl-travel li a {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 9px;
+}
+.sl-travel li a svg { flex: none; color: var(--quiet); }
+
+/* In landscape, read each departure on one line when there is room. */
+@container workspace (height < 335px) {
+  .sl-route { padding-block: 0 8px; }
+  .sl-travel li > :is(a,div) { padding-block: 5px; min-height: 44px; }
+  @container sl-guide (width >= 420px) {
+    .sl-travel li span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 12px; }
+    .sl-travel li small { margin-top: 0; }
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sl-route-arc svg:last-child { animation: sl-arrival .32s var(--ease); }
+  @keyframes sl-arrival { from { transform: translateX(-12px); opacity: .15; } }
+}
+
+/* The ingredients sit next to their source. Native disclosure keeps
+   long lists out of the way once the cook starts following the method. */
+.sl-recipe-head { display: grid; gap: 12px; align-items: start; margin-bottom: 10px; }
+.sl-recipe-head > div { min-width: 0; }
+.sl-recipe-head .sl-photograph:not([data-state=failed]) { aspect-ratio: 2.45; max-height: 162px; }
+.sl-recipe-meta, .sl-recipe-meta > span, .sl-ingredients summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.sl-recipe-meta { flex-wrap: wrap; gap: 6px 16px; line-height: 1.25; padding-block: 4px 10px; }
+.sl-recipe-meta > span { min-width: 0; font-size: 16px; font-weight: 515; }
+.sl-recipe-meta svg, .sl-ingredients svg { flex: none; color: var(--quiet); }
+.sl-ingredients summary {
+  min-height: 44px;
+  flex-wrap: wrap;
+  list-style: none;
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--muted-surface);
+  font-weight: 500;
+}
+.sl-ingredients summary::-webkit-details-marker { display: none; }
+.sl-ingredients summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.sl-ingredients summary svg:last-of-type { margin-left: auto; }
+.sl-ingredients[open] summary svg:last-of-type { transform: rotate(180deg); }
+.sl-ingredients summary small { font-size: 14px; color: var(--quiet); margin-inline-start: 3px; }
+.sl-ingredient-preview {
+  flex-basis: 100%;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 445;
+}
+.sl-ingredients[open] .sl-ingredient-preview { display: none; }
+.sl-ingredients ul { list-style: none; padding-top: 5px; }
+.sl-ingredients button {
+  display: flex;
+  width: 100%;
+  text-align: start;
+  gap: 9px;
+  padding: 8px 6px;
+  min-height: 40px;
+  align-items: center;
+  cursor: pointer;
+}
+.sl-ingredients button span {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border: 1px solid var(--quiet);
+  border-radius: 5px;
+}
+.sl-ingredients button[aria-checked=true] span { background: var(--ink); color: var(--paper); }
+.sl-ingredients button[aria-checked=true] bdi { color: var(--quiet); text-decoration: line-through; }
+@media (pointer:coarse) { .sl-ingredients button { min-height: 44px; } }
+.sl-method button {
+  display: flex;
+  align-items: start;
+  min-height: 44px;
+  width: 100%;
+  padding-block: 10px;
+  text-align: start;
+  gap: 12px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.sl-method button > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--hover);
+  font-size: 13px;
+  font-weight: 545;
+}
+.sl-method button[aria-pressed=true] bdi { color: var(--quiet); }
+.sl-method button[aria-pressed=true] span { color: var(--paper); background: var(--ink); }
+@container sl-guide (width >= 400px) {
+  .sl-recipe-head:has(.sl-photograph:not([data-state=failed])) {
+    grid-template-columns: 35% minmax(0, 1fr);
+    gap: 16px;
+  }
+  .sl-recipe-head .sl-photograph:not([data-state=failed]) { aspect-ratio: auto; height: clamp(124px, 27cqw, 160px); }
+}
+@media (max-height: 580px) {
+  .sl-recipe-head:has(.sl-photograph:not([data-state=failed])) {
+    grid-template-columns: minmax(88px, 30%) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .sl-recipe-head .sl-photograph:not([data-state=failed]) { height: 100px; aspect-ratio: auto; }
+  .sl-recipe-head .sl-ingredient-preview { display: none; }
+  .sl-recipe-meta { padding-block: 0 6px; gap: 4px 12px; }
+  .sl-recipe-meta > span { font-size: 14px; }
+  .sl-method button { padding-block: 6px; gap: 8px; }
+}
+@container sl-guide (width < 310px) {
+  .sl-route { gap: 8px; }
+  .sl-route-leg small { font-size: 12px; }
+  .sl-travel li > :is(a,div) { gap: 6px; font-size: 15px; }
+  .sl-travel li small { font-size: 13px; }
+}
+@media (hover:hover) {
+  .sl-travel li a:hover, .sl-ingredients summary:hover { background: var(--hover); }
+  .sl-method button[aria-pressed=false]:hover span { background: #ffffff2d; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sl-travel li a, .sl-ingredients summary, .sl-method button span { transition: background-color .15s; }
+  .sl-ingredients summary svg:last-of-type { transition: transform .18s var(--ease); }
+  .sl-method button bdi { transition: color .15s; }
+  .sl-method button[aria-pressed=true] span svg { animation: sl-step-complete .2s var(--ease); }
+  @keyframes sl-step-complete { from { scale: .6; opacity: 0; } }
+}
+
+/* Set the value against the available column, including inside a Mosaic.
+   A long name may wrap. A conversion keeps its supplied precision and units. */
+.sl-value {
+  width: 100%;
+  min-width: 0;
+  container: sl-value / inline-size;
+  color: var(--ink);
+  font: 460 15px/1.4 var(--font-sans);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.sl-value strong, .sl-value figcaption { display: flex; gap: 9px; align-items: center; }
+.sl-value strong {
+  justify-content: space-between;
+  font-size: clamp(28px, 14cqw, 66px);
+  font-weight: 515;
+  line-height: 1.12;
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+.sl-value[data-size=medium] strong { font-size: clamp(24px, 8.5cqw, 44px); letter-spacing: -.032em; }
+.sl-value[data-size=small] strong { font-size: clamp(20px, 6.5cqw, 32px); line-height: 1.24; letter-spacing: -.023em; }
+.sl-value figcaption { margin-top: 10px; color: var(--quiet); align-items: start; text-wrap: pretty; }
+.sl-value bdi { min-width: 0; }
+.sl-value svg { flex: none; color: var(--quiet); }
+.sl-value figcaption svg { margin-top: 2px; }

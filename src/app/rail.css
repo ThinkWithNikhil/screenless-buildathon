@@ -1,0 +1,226 @@
+/* Symmetric margins keep the voice target on the display's centerline.
+   The outer buttons can change text without moving the center. */
+.sl-rail {
+  --side: 166px;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  align-items: center;
+  padding-inline: var(--edge);
+  background: #000;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sl-rail :is(.sl-brand, .sl-system-clock, .sl-hold, .sl-stop) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.sl-rail .sl-brand {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .23em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.sl-rail > .sl-brand:only-child { grid-column: 1 / -1; }
+.sl-brand::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  aspect-ratio: 4 / 3;
+  background: currentColor;
+  mask: url(/screenless.svg) center / contain no-repeat;
+}
+.sl-rail .sl-system-clock {
+  justify-self: end;
+  font-size: 13px;
+  letter-spacing: .005em;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+}
+.sl-system-clock time { display: flex; align-items: center; }
+.sl-system-clock time > span:first-child { color: #b9b9b9; margin-right: .85em; font-weight: 450; }
+.sl-system-clock small { font: inherit; margin-left: .3em; }
+
+.sl-command, .sl-hold, .sl-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sl-command { min-width: 0; }
+.sl .sl-hold {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  border-radius: 100px;
+  width: 224px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 490;
+  letter-spacing: -.008em;
+  line-height: 1.22;
+  color: #ddd;
+  transition: background-color .15s, color .12s, transform .16s var(--ease);
+}
+/* Touch capture belongs to the button even as its feedback is replaced. */
+.sl-cue { pointer-events: none; gap: 9px; animation: sl-cue-in .16s var(--ease); }
+.sl-cue svg { color: #fff; stroke-width: 1.9; }
+.sl-key { white-space: nowrap; }
+.sl .sl-hold kbd {
+  display: inline-block;
+  padding: 3px 9px;
+  margin-inline: 2px;
+  border-radius: 6px;
+  font: 525 12px/1.25 var(--font-sans);
+  letter-spacing: .015em;
+  vertical-align: 1px;
+  color: #fff;
+  background: linear-gradient(#2c2c2c, #222);
+  box-shadow: inset 0 0 0 1px #ffffff20, 0 1px #ffffff4d;
+}
+.sl-touch { display: none; }
+.sl-hold[data-selection=true] { width: 294px; }
+.sl-rail .sl-hold[aria-pressed=true] {
+  color: #0a0a0a;
+  background: #f7f7f7;
+  transform: scale(.97);
+  transition-duration: 75ms;
+}
+.sl-hold[aria-pressed=true] svg { color: inherit; }
+.sl-rail .sl-hold[data-canceling=true] {
+  background: #282828;
+  color: white;
+  box-shadow: inset 0 0 0 1px #ffffff45;
+}
+.sl-rail .sl-hold:focus-visible { outline-color: #fff; outline-offset: 1px; }
+.sl-rail .sl-stop { color: #fff; }
+.sl-command .sl-stop::after { inset: 6px; box-shadow: inset 0 0 0 1px #fff4; }
+.sl-command:has(.sl-stop) .sl-hold { width: 214px; }
+.sl-command[data-error=true] .sl-hold { width: auto; }
+.sl-command[data-error=true] .sl-cue { font-size: 13px; text-align: left; text-wrap: balance; }
+
+.sl-meter, .sl-progress {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 18px;
+}
+.sl-meter i, .sl-progress i {
+  display: block;
+  border-radius: 99px;
+  background: currentColor;
+}
+.sl-meter i {
+  width: 2px;
+  height: 6px;
+  transform: scaleY(calc(.45 + var(--level) * .55));
+  transition: transform .16s var(--ease);
+}
+.sl-meter i:nth-child(2) { height: 13px; }
+.sl-meter i:nth-child(3) { height: 18px; }
+.sl-meter i:nth-child(4) { height: 11px; }
+.sl-progress i { width: 4px; height: 4px; animation: sl-progress 1.05s ease-in-out infinite; }
+.sl-progress i:nth-child(2) { animation-delay: .12s; }
+.sl-progress i:nth-child(3) { animation-delay: .24s; }
+@keyframes sl-progress { 0%, 65%, 100% { opacity: .4; } 30% { opacity: 1; } }
+@keyframes sl-cue-in { from { opacity: .4; transform: translateY(2px); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .sl-rail :is(button.sl-brand, .sl-system-clock):hover { opacity: .78; }
+  .sl-rail .sl-hold[aria-pressed=false]:hover { color: white; background: #181818; }
+}
+@media (pointer: coarse), (max-width: 480px) {
+  .sl-key { display: none; }
+  .sl-touch { display: inline; }
+  .sl .sl-hold { width: 168px; }
+  .sl .sl-hold[aria-pressed=false] { background: #191919; }
+}
+@media (max-width: 720px) {
+  .sl-rail { --side: 77px; padding-inline: 10px; }
+  .sl-rail button.sl-brand span, .sl-system-clock time > span:first-child { display: none; }
+  .sl-rail .sl-system-clock { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .sl-rail { --side: 74px; }
+  .sl-rail .sl-brand { font-size: 11px; }
+  .sl-cue { gap: 7px; }
+  .sl-rail:has(.sl-command[data-error=true]) { --side: 0px; }
+  .sl-rail:has(.sl-command[data-error=true]) :is(.sl-brand, .sl-system-clock) { visibility: hidden; }
+}
+@media (max-width: 360px) {
+  .sl-rail { padding-inline: 8px; --side: 70px; }
+  .sl .sl-hold { padding-inline: 5px; font-size: 13px; }
+  .sl-command:has(.sl-stop) .sl-progress { display: none; }
+}
+
+/* One stable exit target while the microphone stays open, including while
+   an answer is playing. The only movement follows the captured signal. */
+.sl-rail .sl-conversation {
+  width: min(224px, 100%);
+  min-height: 44px;
+  justify-content: space-between;
+  padding-inline: 8px;
+  gap: 6px;
+  background: #1c1b1a;
+  box-shadow: inset 0 0 0 1px #ffffff21;
+  color: #f8f8f8;
+}
+.sl-live-mark, .sl-end {
+  display: grid;
+  flex: 0 0 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+}
+.sl-live-mark { color: #ffb472; background: #ffa4441a; }
+.sl-end { color: #141414; background: #fff; }
+.sl-conversation .sl-cue { gap: 7px; font-size: 13px; }
+.sl-meter { --level: 0; }
+.sl-meter i { transition-duration: 95ms; }
+.sl[data-state=listening] .sl-sky::after { opacity: calc(.24 + var(--level, 0) * .59); }
+.sl[data-state=speaking] .sl-sky::after { opacity: .38; }
+.sl[data-state=working] .sl-sky::after, .sl[data-state=finishing] .sl-sky::after { opacity: .16; }
+.sl-sky::after {
+  content: "";
+  position: absolute;
+  inset: auto 8% 0;
+  height: 20%;
+  background: radial-gradient(ellipse at 50% 100%, #ffd88e, #ffa53555 42%, transparent 70%);
+  opacity: 0;
+  transition: opacity .18s ease-out;
+}
+@media (max-width: 480px) {
+  .sl[data-live=true] .sl-rail { --side: 43px; }
+  .sl[data-live=true] .sl-system-clock { visibility: hidden; }
+  .sl-conversation .sl-cue { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-sky::after { display: none; }
+  .sl-meter i { transform: none; transition: none; }
+  .sl-progress i, .sl-cue { animation: none; }
+}
+
+/* A release acknowledges the gesture before transcription can decide
+   whether to open a local control or make a new answer. */
+@media (prefers-reduced-motion: no-preference) {
+  .sl:is([data-state=finishing],[data-state=working]) .sl-display::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: auto 25% 0;
+    height: min(18vh, 150px);
+    background: radial-gradient(ellipse closest-side at 50% 100%, #fff1ca75, transparent);
+    transform-origin: bottom;
+    animation: sl-release .46s ease-out both;
+  }
+  @keyframes sl-release {
+    0% { opacity: .35; transform: scale(.22,.2); }
+    24% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.35,1); }
+  }
+}

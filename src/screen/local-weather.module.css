@@ -1,0 +1,58 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  padding: calc(var(--pad) - 4px) var(--pad) calc(var(--pad) - 8px);
+  font-variant-numeric: tabular-nums;
+}
+.conditions, .source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  line-height: 1.18;
+}
+.conditions > div { min-width: 0; }
+.conditions strong, .conditions span, .source > span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.conditions strong { font-size: clamp(16px, 6cqw, 22px); font-weight: 530; letter-spacing: -.034em; }
+.conditions span { color: var(--quiet); font-size: 14px; margin-top: 3px; }
+.conditions span::first-letter, .source > span::first-letter { text-transform: uppercase; }
+.conditions b {
+  font-size: clamp(23px, 10cqw, 36px);
+  font-weight: 480;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  margin-inline: -6px;
+}
+.week button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.08;
+  border-radius: 10px;
+  padding-block: 5px;
+}
+.week button span, .source { color: var(--quiet); font-size: 12px; }
+.week svg { color: var(--tint); stroke-width: 1.7; }
+.week button[aria-pressed=true] { background: var(--hover); }
+.source a { flex-shrink: 0; padding-block: 4px; margin-block: -4px; }
+.message { margin-block: auto; color: var(--quiet); }
+.message button { color: var(--tint); display: block; min-height: 42px; }
+@media (hover: hover) {
+  .week button:hover { background: var(--muted-surface); }
+  .source a:hover, .message button:hover { text-decoration: underline; }
+}
+@container home-cell (height < 184px) {
+  .tile { gap: 5px; padding-block: 8px; overflow: auto; overscroll-behavior: contain; }
+}

@@ -1,0 +1,26 @@
+.formats, .preview, .actions, .row small { color: var(--quiet); font-size: 13.5px; line-height: 1.4; }
+.formats { padding: 0 14px 4px; }
+.formats summary { cursor: pointer; padding: 12px 0; }
+.formats p { margin: 0 0 10px; }
+.preview { display: grid; gap: 6px; padding: 14px; background: var(--muted-surface); border-radius: 18px; overflow-wrap: anywhere; }
+.preview strong { color: var(--ink); font-weight: 560; font-size: 15px; }
+.confirm, .actions, .row, .search { display: flex; align-items: center; gap: 10px; }
+.confirm, .actions { justify-content: space-between; flex-wrap: wrap; }
+.confirm { gap: 8px; flex: none; }
+.confirm button, .actions button { min-height: 40px; padding-inline: 4px; }
+.confirm button:last-child, .row a { color: var(--tint); }
+.actions .clear, .confirm .clear:last-child { color: #ff9088; }
+.search { background: var(--muted-surface); color: var(--quiet); border-radius: 14px; padding: 0 12px; }
+.search input {
+  color: var(--ink); font: inherit; font-optical-sizing: auto; border: 0; min-width: 0;
+  width: 100%; padding-block: 11px; background: transparent;
+}
+.search input::placeholder { color: var(--quiet); }
+.rows { min-width: 0; }
+.row { padding: 10px 2px; gap: 4px; }
+.row + .row { border-top: 1px solid var(--stroke); }
+.row > div:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row a { text-decoration: none; }
+.row a:hover { text-decoration: underline; }
+.row a svg { display: inline; }
+.row small { display: block; margin-top: 3px; }

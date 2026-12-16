@@ -1,0 +1,64 @@
+import { createContext, useContext } from "react";
+import type { PanelSection as Section } from "./programs";
+import type { Answer, Workspace } from "@/workspace/use-workspace";
+import type { SoundController } from "@/sounds";
+import type { TimerController } from "@/timers";
+import type { useDictation } from "@/voice/use-dictation";
+import type { Connections } from "@/connections";
+import type { usePreferences } from "./preferences";
+import type { useSpaceIndex } from "./spaces";
+
+export type PhotoPreview = { image: URL; source: URL; alt: string; origin?: HTMLImageElement };
+
+export type Host = {
+  owner: string;
+  bindActions: import("./spoken-actions").BindActions;
+  memory: import("./memory").Memory;
+  localTopic?: string;
+  localInterests?: string;
+  homeTopic?: string;
+  saved: import("@/saved").Saved;
+  editingProfile?: boolean;
+  personalize(): void;
+  finishProfile(): void;
+  homeCache: import("./home-ideas").IdeaCache;
+  edition?: import("./home-edition").EditionCache;
+  reads?: import("./home-reads").ReadCache;
+  savedQuery?: string;
+  openSaved(title: string): void;
+  requestedApp?: string;
+  openAccounts(app: string): void;
+  workspace: Workspace;
+  spaces: ReturnType<typeof useSpaceIndex>;
+  connections: Connections;
+  sounds: SoundController;
+  timers: TimerController;
+  settings: ReturnType<typeof usePreferences>;
+  voice: ReturnType<typeof useDictation>;
+  configured: boolean;
+  integrations: boolean;
+  open(section: Section): void;
+  navigating: boolean;
+  covered: boolean;
+  openLink(url: string, title?: string): boolean;
+  openPhoto(photo: PhotoPreview): void;
+  calendarDay?: Date;
+  openCalendar(date: Date): void;
+  close(): void;
+  send(text: string, target?: Answer): void;
+  askHome(question: string, reference: string): void;
+  reset(): void;
+  focus(id: string | null): void;
+  focused: string | null;
+  overview?: boolean;
+  onBoardFit?(allVisible: boolean): void;
+  zoomed: string | null;
+  zoom(id: string | null): void;
+};
+export const AnswerContext = createContext<Answer | undefined>(undefined);
+export const HostContext = createContext<Host | null>(null);
+export function useHost(): Host {
+  const host = useContext(HostContext);
+  if (!host) throw Error("Screenless host is unavailable");
+  return host;
+}

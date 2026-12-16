@@ -1,0 +1,139 @@
+/* A choice belongs to its row. Opening the source or zooming a photo
+   is an independent action, even on a narrow touch screen. */
+.sl-travel li > div.sl-departure {
+  gap: 0;
+  padding-block: 0;
+}
+.sl-departure button,
+.sl-comparison button.sl-baseline {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin-inline: -7px;
+  padding: 9px 7px;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: start;
+  border-radius: 10px;
+}
+/* Keep fares on a single axis when only some options have a provider. */
+.sl-travel ul:has(.sl-departure a) button { margin-inline-end: 0; }
+.sl-travel ul:has(.sl-departure a) button:only-child { padding-inline-end: 41px; }
+.sl-travel li .sl-departure a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline: 0 -10px;
+}
+.sl-departure button[aria-pressed=true],
+.sl-comparison button.sl-baseline[aria-pressed=true] { background: var(--muted-surface); }
+.sl-comparison button.sl-baseline { width: calc(100% + 14px); }
+.sl-choice {
+  flex: none;
+  padding: 2px;
+  border: 1.5px solid color-mix(in srgb, var(--quiet) 70%, transparent);
+  border-radius: 50%;
+  color: transparent;
+}
+button[aria-pressed=true] > .sl-choice {
+  color: var(--paper);
+  background-color: var(--ink);
+  border-color: var(--ink);
+}
+.sl-comparison .sl-delta {
+  display: inline-block;
+  margin-inline-start: .55em;
+  font-size: 13px;
+  font-weight: 490;
+  color: var(--quiet);
+}
+.sl-departure :focus-visible,
+.sl-comparison button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+@container workspace (height < 335px) {
+  .sl-departure button { padding-block: 5px; }
+}
+@container sl-guide (width < 320px) {
+  .sl-departure button { gap: 6px; }
+  .sl-travel li .sl-departure strong { max-width: 42%; font-size: 15px; }
+}
+@container sl-guide (width < 280px) {
+  .sl-departure button { display: grid; grid-template-columns: 18px minmax(0, 1fr); row-gap: 3px; }
+  .sl-travel li .sl-departure strong { grid-column: 2; max-width: none; text-align: start; }
+}
+@media (hover: hover) {
+  .sl-departure button:hover,
+  .sl-comparison button.sl-baseline:hover { background: var(--hover); }
+  button:hover > .sl-choice { border-color: var(--ink); }
+  .sl-travel li .sl-departure a:hover svg { color: var(--ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sl-choice { transition: background-color .14s, border-color .14s, color .14s, transform .18s var(--ease); }
+  button:active > .sl-choice { transform: scale(.84); }
+  .sl-departure button,
+  .sl-comparison button.sl-baseline { transition: background-color .15s; }
+  .sl-delta { animation: sl-show-event .18s var(--ease); }
+  @supports (interpolate-size: allow-keywords) {
+    .sl-sequence details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      height: 0;
+      transition: height .22s var(--ease), content-visibility .22s allow-discrete;
+    }
+    .sl-sequence details[open]::details-content { height: auto; }
+  }
+}
+@media (forced-colors: active) {
+  .sl-choice { border-color: ButtonText; }
+  button[aria-pressed=false] > .sl-choice > * { visibility: hidden; }
+  button[aria-pressed=true] > .sl-choice { color: ButtonText; }
+}
+
+.sl-step-controls { display: none; }
+.sl-method[data-tracking=true] [aria-current=step] button[aria-pressed=false] span {
+  box-shadow: inset 0 0 0 1px #ffffff80;
+}
+/* On a short landscape display keep the dish beside one whole instruction.
+   The checkmarks stay mounted when the phone rotates. */
+@media (max-height: 450px) and (orientation: landscape) {
+  @container sl-guide (width >= 410px) {
+    .sl-recipe-layout:not(:has(details[open])) {
+      display: grid;
+      grid-template-columns: 31% minmax(0, 1fr);
+      gap: 4%;
+      align-items: start;
+    }
+    .sl-recipe-head:not(:has(details[open])) {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+    }
+    .sl-recipe-head:not(:has(details[open])) > div { width: 100%; }
+    .sl-recipe .sl-recipe-head:not(:has(details[open])) .sl-photograph:not([data-state=failed]) {
+      height: 54px;
+    }
+    .sl-recipe-head:not(:has(details[open])) .sl-ingredients summary { padding: 6px; gap: 4px; }
+    .sl-recipe-head:not(:has(details[open])) .sl-ingredients summary svg:first-child { display: none; }
+    .sl-step-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--quiet);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sl-step-controls button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+    .sl-step-controls button:disabled { opacity: .35; }
+    .sl-step-controls button:enabled:active { background: var(--hover); }
+    .sl-method li:not([aria-current=step]) { display: none; }
+  }
+}

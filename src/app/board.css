@@ -1,0 +1,350 @@
+/* The shelf keeps a fixed footprint independent of the card measurements. */
+.sl-fit {
+  display: grid;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  gap: var(--gap);
+  container: workspace / size;
+  position: relative;
+}
+.sl-deck {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  justify-self: center;
+  gap: inherit;
+  min-height: 0;
+  min-width: 0;
+  isolation: isolate;
+}
+.sl-plane {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  container-type: size;
+  gap: inherit;
+  min-height: 0;
+}
+.sl-shelf {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  height: 44px;
+}
+.sl-shelf button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 485;
+  color: #f4f4f4;
+  min-width: 0;
+  max-width: 190px;
+  height: 38px;
+  position: relative;
+  background: #191919ed;
+  border-radius: 13px;
+  box-shadow: var(--rim), 0 4px 15px #0002;
+  padding: 0 13px;
+  transition: background-color .16s, translate .2s var(--ease);
+}
+.sl-shelf button::before { content: ""; position: absolute; inset: -3px 0; }
+.sl .sl-shelf button:disabled { opacity: .85; }
+.sl-shelf button svg { opacity: .74; stroke-width: 1.6; }
+.sl-shelf button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (hover: hover) and (pointer:fine) {
+  .sl-shelf button:enabled:hover { background: #282828; translate: 0 -3px; }
+}
+@container workspace (width < 580px) {
+  .sl-shelf:has(> :nth-child(3)) button {
+    flex: 1 1 0;
+    padding: 0 5px;
+    height: 44px;
+    font-size: 12px;
+    line-height: 1.21;
+  }
+  .sl-shelf:has(> :nth-child(3)) button::before { inset: 0; }
+  .sl-shelf:has(> :nth-child(3)) button svg { display: none; }
+  .sl-shelf:has(> :nth-child(3)) span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+  }
+}
+.sl-board {
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  gap: inherit;
+  animation: sl-in-card .17s var(--ease);
+}
+/* Definite track space is essential in WebKit. max-height alone can
+   leave the auto tracks larger than the clipped board. */
+.sl-board[data-multirow=true] { height: 100%; align-content: center; }
+.sl-board[data-multirow=true] .sl-result { width: 100%; }
+.sl-board:not([data-tracking]) { transition: translate .23s var(--ease); }
+.sl-result {
+  position: relative;
+  container: answer / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100cqh;
+  border-radius: var(--corner);
+  background: var(--paper);
+  box-shadow: var(--rim), var(--shadow);
+}
+.sl-result[hidden] { display: none; }
+.sl-board:is([data-stack=true],[data-folded=true]) :is(.sl-card-actions,.sl-output:not(:has(pre,table,canvas,[role=slider],[role=tab],.openui-intelligent-carousel))) {
+  touch-action: pan-y pinch-zoom;
+}
+.sl-result::before {
+  content: ""; position: absolute; pointer-events: none; inset: 0; border-radius: inherit;
+  box-shadow: 0 0 0 1.5px var(--tint); opacity: 0; transition: opacity .14s;
+}
+.sl-result[data-active=true]:not([data-expanded=true])::before { opacity: .46; }
+.sl:not([data-state=idle]) .sl-result[data-active=true]::before { opacity: 1; }
+.sl-result :is(.sl-output,.sl-output *)::selection { background-color: #595959; color: white; }
+.sl-result .sl-output {
+  --inset: clamp(17px, 1.45vw, 24px);
+  flex: 1 1 auto;
+  width: 100%; min-width: 0; min-height: 0;
+  padding: var(--inset);
+  background: none; box-shadow: none;
+  border-radius: var(--corner) var(--corner) 0 0;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; overflow-wrap: anywhere;
+}
+.sl-result .sl-output[data-more] {
+  mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent);
+}
+.sl-result .sl-output:focus-visible { outline: 2px solid var(--tint); outline-offset: -2px; }
+.sl-board[data-multirow=true] .sl-output { --inset: clamp(15px, 1.15vw, 19px); }
+.sl-board[data-multirow=true] .openui-intelligent-carousel-item .openui-intelligent-photo {
+  max-height: clamp(116px, 16dvh, 166px);
+}
+.sl-output :is(h1,h2,h3) { text-wrap: balance; letter-spacing: -.029em; }
+.sl-result[data-expanded=true] .sl-output {
+  --inset: clamp(18px, 5cqw, 44px);
+  flex-basis: auto;
+}
+.sl-result[data-expanded=true]:is([data-width=wide],[data-width=gallery],[data-width=full]) .sl-content { min-height: min(24dvh, 230px); }
+.sl-result .sl-output:has(.sl-mosaic) { padding: 0; }
+.sl-mosaic { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; background: var(--stroke); }
+.sl-mosaic .sl-paper { min-width: 0; padding: var(--inset); border-radius: 0; box-shadow: none; }
+@container answer (width >= 920px) {
+  .sl-mosaic:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@container answer (620px <= width < 920px) {
+  .sl-mosaic:has(> :nth-child(3):last-child) > :first-child { grid-column: 1/-1; }
+}
+@container answer (width < 620px) {
+  .sl-mosaic { grid-template-columns: minmax(0,1fr); }
+}
+.sl-card-actions {
+  flex: none; position: relative; display: flex; align-items: center; justify-content: space-between;
+  color: #b7b7b7; padding: 1px 8px 2px 15px; border-top: 1px solid #ffffff0c;
+  background: #ffffff03; border-radius: 0 0 var(--corner) var(--corner); font-size: 13px;
+  user-select: none; -webkit-user-select: none;
+}
+.sl-card-actions .sl-icon { height: 34px; width: 34px; }
+.sl-card-actions .sl-icon::after { inset: -2px -1px; }
+.sl-card-toggle { display: flex; align-items: center; gap: 7px; }
+.sl-card-toggle { min-height: 34px; min-width: 70px; }
+.sl-card-toggle svg { stroke-width: 1.6; }
+.sl-card-toggle:hover { color: white; }
+.sl-result[data-active=true] .sl-card-toggle { color: var(--tint); }
+@container answer (width < 338px) {
+  .sl-result[data-expanded=true] .sl-card-toggle span { display: none; }
+  .sl-result[data-expanded=true] .sl-card-toggle { min-width: 39px; }
+}
+@media (max-height: 700px) {
+  .sl-result .sl-output, .sl-result[data-expanded=true] .sl-output { --inset: clamp(14px, 1.3vw, 18px); }
+}
+
+/* Keep a local vanishing point on each sheet. A shared one would pull the
+   outer edges across other cards as the canvas gets wider. */
+.sl-fit[data-depth=true] .sl-plane { margin-inline: var(--before) var(--after); }
+.sl-board { isolation: isolate; }
+.sl-result {
+  --edge-light: inset 0 0 0 1px #ffffff12, inset 0 1px #ffffff0b;
+  --elevation: 0 28px 50px -21px #07030294, 0 7px 16px -8px #0006;
+  transition: box-shadow .2s var(--ease), background-color .2s var(--ease);
+}
+.sl-result[data-plane=front] {
+  z-index: 2;
+  --paper: #1d1d1e;
+  box-shadow: var(--edge-light), var(--elevation);
+}
+.sl-result[data-plane=reference] {
+  --paper: #191919;
+  --quiet: #bcbcbc;
+  /* Keep live neighbors on nearly the same plane. Activating a checkbox
+     or slider should leave the next control beneath the pointer. */
+  transform: perspective(1150px) translateZ(-24px);
+  box-shadow: var(--rim), 0 12px 26px -12px #0007;
+}
+/* During generation even the front plane has no paper or rim. The same
+   surface gains its material as the rounded cloud of particles dissolves. */
+.sl-board .sl-result[data-forming=true] {
+  height: clamp(128px, 42cqh, 284px);
+  background: transparent;
+  box-shadow: none;
+  transition: none;
+}
+.sl-result[data-forming=true][data-width=small] { height: min(36cqh, 168px); }
+.sl-result[data-forming=true][data-width=wide] { height: min(50cqh, 358px); }
+.sl-result[data-forming=true]::before { content: none; }
+.sl-result[data-forming=true] .sl-output { opacity: 0; }
+.sl-result[data-revising=true] .sl-output { opacity: .72; }
+.sl-result:has(> canvas) .sl-output { transition: opacity .18s var(--ease); }
+.sl-result:has(> canvas[data-ready=true]) .sl-card-actions { animation: sl-in-card .18s var(--ease); }
+.sl-board[data-multirow=false] .sl-result {
+  align-self: center;
+}
+
+/* Every control owns its entire exposed strip. Only the paper extends
+   behind the next object. No invisible hit areas over the reading surface. */
+.sl-fit[data-depth=true] .sl-shelf {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+.sl-bank {
+  --direction: 1;
+  --depth-shift: clamp(0px, (100cqh - 100%) / 6, 42px);
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  /* Angle the face without overlapping the hit boxes of neighboring titles. */
+  gap: 12px;
+  width: var(--wing);
+  top: 50%;
+  left: 0;
+  transform: translateY(calc(-50% + var(--depth-shift)));
+}
+.sl-bank[data-position=after] {
+  --direction: -1;
+  left: auto;
+  right: 0;
+  transform: translateY(calc(-50% - var(--depth-shift)));
+}
+.sl-shelf .sl-bank button {
+  --distance: 46px;
+  --tilt: 12deg;
+  --surface: #222223;
+  z-index: 4;
+  pointer-events: auto;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 44px;
+  align-content: start;
+  width: 100%;
+  max-width: none;
+  height: 52px;
+  padding: 8px 15px 0;
+  gap: 0 10px;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  border-radius: 16px;
+  --projection: perspective(920px) translateZ(calc(-1 * var(--distance)))
+    rotateY(calc(var(--direction) * var(--tilt))) rotateZ(calc(-2deg * var(--direction)));
+  transform: var(--projection);
+  transition: transform .18s var(--ease), color .14s;
+}
+.sl-bank button[data-depth="1"] { z-index: 3; --distance: 86px; --tilt: 15deg; --surface: #202020; }
+.sl-bank button[data-depth="2"] { z-index: 2; --distance: 125px; --tilt: 17deg; --surface: #1c1c1c; }
+.sl-bank button[data-depth="3"] { z-index: 1; --distance: 155px; --tilt: 19deg; --surface: #191919; }
+.sl-shelf .sl-bank button::before {
+  pointer-events: none;
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0 0 -62px;
+  background: linear-gradient(150deg, #ffffff0d, transparent 75%), var(--surface);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff17, inset 0 1px #ffffff09, 0 12px 24px -8px #0008;
+  transition: box-shadow .18s;
+}
+.sl-bank button > span {
+  font-size: 15px;
+  line-height: 1.19;
+  color: #ededed;
+  font-weight: 530;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.sl-shelf .sl-bank button:last-child {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 24px minmax(0,1fr) auto;
+  gap: 9px;
+  padding: 19px;
+  height: 166px;
+  border-radius: 19px;
+}
+.sl-bank button:last-child::before {
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 1px #ffffff09, 0 24px 36px -16px #0008;
+}
+.sl-bank button:last-child span, .sl-bank button small { grid-column: 1 / -1; }
+.sl-bank button:last-child span { align-self: end; font-size: 19px; line-height: 1.3; font-weight: 560; letter-spacing: -.025em; }
+.sl-bank button small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+  font-size: 13px;
+  font-weight: 425;
+  color: #bfbfbf;
+}
+/* The global canvas reset sets display:block, even for an empty strip. */
+.sl-bank .sl-photo-strip[hidden] { display: none; }
+.sl-bank .sl-photo-strip:not([hidden]) {
+  grid-column: 1 / -1;
+  height: 40px;
+  max-width: 100%;
+}
+.sl-bank .sl-photo-strip:not([hidden]) + small { display: none; }
+.sl-bank button:not(:last-child) span { -webkit-line-clamp: 1; }
+.sl-bank button:last-child > svg:first-child { opacity: .85; width: 20px; height: 20px; }
+.sl-bank button svg:last-child { grid-column: 2; grid-row: 1; opacity: .54; }
+@media (hover:hover) and (pointer:fine) {
+  .sl-shelf .sl-bank button:enabled:is(:hover, :focus-visible) {
+    --distance: 12px;
+    --tilt: 4deg;
+    --surface: #2d2d2d;
+    translate: 0;
+    background: transparent;
+  }
+}
+.sl .sl-shelf .sl-bank button:enabled:active {
+  transform: var(--projection) scale(.97);
+}
+@media (prefers-reduced-motion:reduce) {
+  .sl-shelf button, .sl-result[data-plane=reference] {
+    transform: none !important;
+    translate: none !important;
+  }
+}

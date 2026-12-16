@@ -1,0 +1,34 @@
+.history {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  font: 450 13px/1.4 var(--font-sans);
+  font-optical-sizing: auto;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.history p { margin: 0; }
+.history [role=alert] { color: var(--ink); }
+.actions, .views, .choose, .list a { display: flex; align-items: center; gap: 8px; }
+.actions { justify-content: space-between; flex-wrap: wrap; }
+.history button { min-height: 40px; font-weight: 530; touch-action: manipulation; }
+.choose { color: var(--tint); padding-inline: 14px; border-radius: 100px; background: var(--muted-surface); }
+.clear { padding-inline: 4px; }
+.views { gap: 18px; border-bottom: 1px solid var(--stroke); }
+.views button { border-bottom: 2px solid transparent; }
+.views [aria-pressed=true] { color: var(--ink); border-color: currentColor; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list a { min-height: 46px; padding: 5px; border-radius: 8px; text-decoration: none; color: inherit; }
+.list a > span:first-child { width: 2ch; }
+.names { flex: 1; min-width: 0; }
+.names bdi { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.names bdi:first-child { color: var(--ink); font-weight: 530; font-size: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .list a:hover, .choose:hover:not(:disabled) { background: var(--hover); }
+  .clear:hover, .views button:hover { color: var(--ink); }
+}
+@media (pointer: coarse) {
+  .history button { min-height: 44px; }
+}

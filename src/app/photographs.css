@@ -1,0 +1,177 @@
+/* Reserve the crop before decode. The full photo and its source have
+   separate targets so looking closer never leaves the workspace. */
+.sl-photograph {
+  position: relative;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1.75;
+  max-height: clamp(120px, 24dvh, 240px);
+  border-radius: 13px;
+  background: var(--muted-surface);
+}
+.sl-photograph img, .sl-photograph .sl-photo-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sl-photograph img {
+  z-index: -1;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.sl-recipe .sl-photograph img { object-position: center; }
+.sl-photograph .sl-photo-open {
+  display: flex;
+  align-items: start;
+  justify-content: end;
+  cursor: zoom-in;
+  color: white;
+  border-radius: inherit;
+  padding: 9px;
+  box-shadow: inset 0 0 0 1px #ffffff16;
+}
+.sl-photograph .sl-photo-open svg {
+  padding: 7px;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #08080887;
+}
+.sl-photograph .sl-photo-open:disabled svg, .sl-photograph[data-state=loading] img { opacity: 0; }
+.sl-photograph figcaption {
+  position: relative;
+  min-width: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, #0009 52%, #000b);
+  padding-top: 12px;
+}
+.sl-photograph a, .sl-photo-view a {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding-inline: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 38px;
+  font: 480 12px/1.2 var(--font-sans);
+  letter-spacing: 0;
+  color: white;
+  pointer-events: auto;
+}
+.sl-photograph a span, .sl-photo-view a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl .sl-photograph :is(a, button):focus-visible { outline-offset: -3px; border-radius: 10px; }
+.sl-photograph[data-state=failed] {
+  aspect-ratio: auto;
+  min-height: 44px;
+  align-self: start;
+  align-items: center;
+  order: 1;
+}
+.sl-photograph[data-state=failed] figcaption { background: none; padding: 0; }
+.sl-photograph[data-state=failed] a { min-height: 44px; font-size: 14px; }
+@container sl-detail (width >= 410px) {
+  .sl-profile:has(> .sl-photograph:not([data-state=failed])) {
+    grid-template-columns: minmax(0, min(39%, 240px)) minmax(0, 1fr);
+    gap: clamp(16px, 3cqw, 24px);
+  }
+  .sl-profile > .sl-photograph:not([data-state=failed]) {
+    aspect-ratio: auto;
+    min-height: min(36cqw, 180px);
+    max-height: clamp(166px, 34dvh, 290px);
+  }
+}
+.sl-profile:has(> .sl-photograph) .sl-profile-copy p { font-size: 16px; line-height: 1.38; }
+@container sl-facts (254px <= width < 392px) {
+  .sl-profile-copy dl:is([data-compact="2"], [data-compact="4"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .sl-profile-copy dl:is([data-compact="2"], [data-compact="4"]) > div { flex-direction: column; gap: 4px; }
+  .sl-profile-copy dl:is([data-compact="2"], [data-compact="4"]) dt { max-width: 100%; font-size: 13px; }
+  .sl-profile-copy dl:is([data-compact="2"], [data-compact="4"]) dd { max-width: 100%; text-align: start; font-size: 16px; font-weight: 515; }
+}
+/* Cover art carries information right to its edges. Reserve a caption
+   below the art instead of slicing through a book title or album sleeve. */
+.sl-place-pick:is([data-kind=book], [data-kind=film], [data-kind=music]) .sl-photograph:not([data-state=failed]) {
+  aspect-ratio: auto;
+  height: clamp(176px, 31dvh, 260px);
+  max-height: none;
+  background: transparent;
+}
+.sl-place-pick:is([data-kind=book], [data-kind=film], [data-kind=music]) .sl-photograph img {
+  height: calc(100% - 44px);
+  object-fit: contain;
+  object-position: center;
+}
+.sl-place-pick:is([data-kind=book], [data-kind=film], [data-kind=music]) .sl-photograph figcaption {
+  background: none;
+  justify-self: center;
+}
+.sl-reader-frame[data-photo=true] { width: fit-content; max-width: 94%; }
+.sl-photo-view { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-reader-frame[data-photo=true] :is(.sl-icon, figcaption) { animation: sl-in-card .18s var(--ease); }
+}
+.sl-photo-view img {
+  max-height: max(64px, var(--room) - 44px);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+  margin-inline: auto;
+}
+.sl-photo-view a { margin-inline: auto; font-size: 14px; min-height: 44px; }
+@media (pointer: coarse) {
+  .sl-photograph a { min-height: 44px; }
+  .sl-photograph:not([data-state=failed]) { min-height: 88px; }
+}
+@media (hover:hover) {
+  .sl-photograph .sl-photo-open:not(:hover,:focus-visible) svg { opacity: 0; }
+  .sl-photograph a:hover, .sl-photo-view a:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sl-photograph img, .sl-photograph .sl-photo-open svg { transition: opacity .16s, transform .26s var(--ease); }
+  .sl-photograph:has(.sl-photo-open:active) img { transform: scale(.985); }
+}
+
+.sl-story { display: grid; gap: 12px; min-width: 0; container-type: inline-size; }
+.sl-story .sl-photograph:not([data-state=failed]) {
+  aspect-ratio: 1.78;
+  max-height: clamp(112px, 42dvh, 480px);
+  background: #0f0f0f;
+}
+.sl-story .sl-photograph img { object-fit: contain; object-position: center; }
+.sl-story p { color: var(--quiet); font-size: 15px; line-height: 1.38; text-wrap: pretty; }
+.sl-filmstrip {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.6cqw, 10px);
+  padding: 2px;
+}
+.sl-filmstrip button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: clamp(44px, 16cqw, 68px);
+  height: 44px;
+  background: var(--muted-surface);
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.sl-filmstrip button[aria-pressed=true] { box-shadow: 0 0 0 1.5px #fafafa; }
+.sl-filmstrip button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.sl-filmstrip button img[hidden] { display: none; }
+.sl-filmstrip button:not([aria-pressed=true]) { opacity: .68; }
+@media (hover:hover) {
+  .sl-filmstrip button:hover { opacity: 1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sl-filmstrip button { transition: box-shadow .15s, opacity .15s, transform .15s var(--ease); }
+  .sl-filmstrip button:active { transform: scale(.96); }
+}

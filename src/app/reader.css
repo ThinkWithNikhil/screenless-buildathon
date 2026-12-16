@@ -1,0 +1,58 @@
+.sl-reader-frame {
+  --room: calc(100dvh - var(--frame-top) - var(--rail-height) - env(safe-area-inset-bottom) - 84px);
+  display: grid;
+  gap: 8px;
+  width: min(810px, 94%);
+  align-self: center;
+  justify-self: center;
+}
+.sl-reader-frame[data-film=true] {
+  width: min(1120px, 94%, max(210px, var(--room) * 16 / 9));
+}
+.sl-reader-frame > button {
+  justify-self: end;
+  background: var(--paper);
+  width: 40px;
+  height: 40px;
+}
+.sl-reader-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  max-height: var(--room);
+  min-width: 0;
+  background: var(--paper);
+  padding: clamp(14px, 2vw, 26px);
+  box-shadow: var(--rim), var(--shadow);
+  border-radius: var(--corner);
+}
+.sl-reader-frame[data-film=true] .sl-reader-body {
+  background: #080808;
+  padding: 0;
+  border-radius: 5px;
+}
+.sl-result[data-film=true] {
+  background: #080808;
+  border-radius: 5px;
+  align-self: center;
+}
+.sl-result[data-film=true] .sl-output {
+  padding: 0;
+  border-radius: 5px;
+  mask-image: none;
+}
+.sl-result[data-film=true] .sl-content { min-height: 0; }
+.sl-result[data-film=true] .sl-content:empty {
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  max-height: max(200px, 100cqh);
+}
+.sl-result[data-film=true] .sl-video-player { max-height: max(200px, 100cqh); }
+.sl-result[data-film=true] .sl-video-player[data-fallback=true] { padding-block: 34px; }
+.sl-reader:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .sl-reader[open] .sl-reader-frame:not([data-photo=true]) { animation: sl-read-in .2s var(--ease); }
+  @keyframes sl-read-in {
+    from { opacity: 0; transform: translateY(7px) scale(.98); }
+  }
+}

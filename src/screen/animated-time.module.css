@@ -1,0 +1,37 @@
+.face {
+  display: inline-flex;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.place {
+  display: grid;
+  position: relative;
+}
+
+/* A pair of Allo fours otherwise shares a crossbar at display sizes. */
+.place + .place { margin-inline-start: .06em; }
+
+.previous {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* Align Allo’s lowercase punctuation with the middle of its lining figures. */
+.colon {
+  position: relative;
+  top: -.105em;
+  margin-inline: .035em;
+}
+
+.accessible {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

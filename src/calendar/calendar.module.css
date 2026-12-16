@@ -1,0 +1,163 @@
+.calendar {
+  --accent: var(--tint);
+  --line: color-mix(in srgb, currentColor 14%, transparent);
+  --soft: color-mix(in srgb, currentColor 72%, transparent);
+  --wash: color-mix(in srgb, currentColor 8%, transparent);
+  container-type: inline-size;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-variation-settings: normal;
+  font-size: 1rem;
+  font-weight: 480;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+
+.controls,
+.summary,
+.calendar button {
+  display: flex;
+  align-items: center;
+}
+
+.calendar button {
+  touch-action: manipulation;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 100vmax;
+  transition: background-color 150ms, transform 150ms;
+}
+
+.calendar button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.controls p {
+  margin-right: auto;
+  font-size: clamp(1.125rem, 5.4cqi, 1.375rem);
+  font-weight: 570;
+  letter-spacing: -.035em;
+}
+
+.controls p span {
+  font-weight: 420;
+  color: var(--soft);
+}
+
+.controls button {
+  min-width: 2.75rem;
+  color: var(--accent);
+}
+
+.controls .today {
+  font-size: .9375rem;
+  font-weight: 550;
+  padding-inline: .25rem;
+}
+
+.month {
+  width: 100%;
+  table-layout: fixed;
+  margin-block: .5rem .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.month th {
+  height: 2rem;
+  text-align: center;
+  font-size: .8125rem;
+  font-weight: 500;
+  letter-spacing: .015em;
+  color: var(--soft);
+}
+
+.month button {
+  width: 100%;
+  border-radius: .875rem;
+}
+
+.month button span {
+  display: grid;
+  place-items: center;
+  width: min(2.25rem, 94%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: background-color 150ms;
+}
+
+.month .adjacent {
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.month button[aria-current="date"] span {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.month td[aria-selected="true"] button span {
+  background: var(--signal);
+  color: #111;
+  font-weight: 620;
+  box-shadow: none;
+}
+
+.summary {
+  justify-content: space-between;
+  gap: .75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.summary p {
+  font-weight: 540;
+  text-wrap: balance;
+}
+
+.summary p span {
+  display: block;
+  font-size: .875rem;
+  font-weight: 440;
+  color: var(--soft);
+  margin-top: .25rem;
+}
+
+.summary button {
+  flex: none;
+  gap: .375rem;
+  font-size: .9375rem;
+  font-weight: 540;
+  padding-inline: 1rem;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .controls button:hover,
+  .month button:hover span {
+    background-color: var(--wash);
+  }
+
+  .summary button:hover {
+    background-color: var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .calendar button:active {
+    transform: scale(.95);
+    transition-duration: 80ms;
+  }
+}
+
+@container (width < 18rem) {
+  .controls p span {
+    display: block;
+    font-size: .875rem;
+  }
+
+  .summary button {
+    padding-inline: .75rem;
+  }
+}

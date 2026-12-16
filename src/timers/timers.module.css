@@ -1,0 +1,248 @@
+.panel {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-weight: 480;
+  font-size: 1rem;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.panel button,
+.unit {
+  touch-action: manipulation;
+  transition: background-color 160ms, transform 160ms, opacity 160ms;
+}
+
+.panel button:focus-visible,
+.unit:focus-within {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+
+.picker {
+  display: grid;
+  gap: .75rem;
+}
+
+.duration,
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.25rem, 2cqi, .625rem);
+}
+
+.unit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: .375rem;
+  min-width: 0;
+  padding-block: .875rem;
+  border-radius: 1.125rem;
+  background: var(--muted-surface);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+
+.digits {
+  font-size: clamp(1.75rem, 13cqi, 3.25rem);
+  font-weight: 380;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.unitName {
+  display: flex;
+  align-items: center;
+  gap: .125rem;
+  font-size: clamp(.75rem, 3.75cqi, .875rem);
+  color: var(--quiet);
+}
+
+/* Keep the native picker and its keyboard behavior at a normal menu text size. */
+.unit select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.presets button {
+  min-height: 2.75rem;
+  border-radius: .875rem;
+  background: var(--muted-surface);
+  font-size: clamp(.8125rem, 4cqi, .9375rem);
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.presets button[aria-pressed="true"] {
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 12%, transparent);
+  font-weight: 590;
+}
+
+.panel .start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 3rem;
+  border-radius: 1rem;
+  font-weight: 560;
+  letter-spacing: -.015em;
+  background: var(--ink);
+  color: var(--pane, #fff);
+  box-shadow: 0 2px 6px #21191612;
+}
+
+.start:disabled {
+  opacity: .46;
+  cursor: default;
+}
+
+.caption,
+.note {
+  font-size: .8125rem;
+  font-weight: 450;
+  line-height: 1.4;
+  color: var(--quiet);
+}
+
+.note,
+.error {
+  margin-block-start: .75rem;
+}
+
+.error {
+  font-size: .875rem;
+  color: var(--tint);
+}
+
+.list {
+  list-style: none;
+  margin-block-start: 1rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 4.75rem;
+  border-top: 1px solid var(--stroke);
+}
+
+.dial {
+  --dial-end: color-mix(in srgb, var(--tint) 65%, var(--ink));
+  position: relative;
+  flex: none;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tint);
+}
+
+.dial svg:first-child {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.progress {
+  transition: stroke-dashoffset 380ms ease-out;
+}
+
+.details {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin-inline: .75rem;
+  row-gap: .15rem;
+}
+
+.name {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.countdown {
+  font-size: clamp(1.125rem, 5cqi, 1.375rem);
+  font-weight: 460;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+
+.action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--quiet);
+}
+
+.countdown + .action {
+  margin-inline-start: .375rem;
+}
+
+@container (width < 350px) {
+  .row {
+    display: grid;
+    padding-block: .625rem;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto;
+  }
+
+  .row .dial,
+  .row .action { grid-row: 1 / 3; }
+  .row .details,
+  .row .countdown { grid-column: 2; margin-inline: .625rem .25rem; }
+  .row .countdown { grid-row: 2; }
+  .row .action:last-child { grid-column: 4; }
+}
+
+@container (width < 270px) {
+  .unitName svg { display: none; }
+  .row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .row .action { grid-column: 3; grid-row: 2; }
+  .row .action:last-child { grid-row: 1; grid-column: 3; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel .action:hover,
+  .panel .dial:hover,
+  .unit:hover,
+  .presets button[aria-pressed="false"]:hover { background-color: var(--hover); }
+  .panel .start:enabled:hover { opacity: .9; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel button:enabled:active,
+  .unit:active { transform: scale(.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel button, .unit, .progress { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .unit,
+  .panel button { border: 1px solid ButtonText; }
+  .presets button[aria-pressed="true"] { border: 2px solid Highlight; }
+}

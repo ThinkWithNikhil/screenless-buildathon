@@ -1,0 +1,189 @@
+.panel {
+  font: 490 1rem/1.25 var(--font-sans);
+  font-optical-sizing: auto;
+  font-variation-settings: normal;
+  letter-spacing: -.015em;
+}
+
+.list {
+  display: grid;
+  gap: .25rem;
+}
+
+.row,
+.volume,
+.label,
+.choices {
+  display: flex;
+  align-items: center;
+}
+
+.row {
+  gap: .875rem;
+  min-height: 56px;
+  border-radius: 14px;
+  padding: .625rem .75rem .625rem 1rem;
+  text-align: left;
+}
+
+.row > svg {
+  color: var(--quiet);
+}
+
+.row[aria-current=true] {
+  background: var(--muted-surface);
+}
+
+.row[aria-current=true] > svg {
+  color: var(--signal);
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--muted-surface);
+}
+
+.row[aria-current=true] .control {
+  color: var(--pane);
+  background: var(--ink);
+}
+
+.panel > .volume {
+  margin-block: 1rem;
+  padding-inline: .25rem;
+}
+
+.volume {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  gap: 10px;
+  color: var(--quiet);
+  cursor: pointer;
+  user-select: none;
+}
+
+.value {
+  flex: 0 0 3em;
+  font: 485 13.5px/1 var(--font-sans);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@container (max-width: 154px) {
+  .volume > svg { display: none; }
+  .value { font-size: 13px; }
+}
+
+.scale {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.scale input {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+  border-radius: 6px;
+}
+
+.scale input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Preserve the system slider when the OS supplies its own contrast palette. */
+@media not (forced-colors: active) {
+  .scale input {
+    appearance: none;
+    background: transparent;
+  }
+
+  /* The native thumb travels between centers half a thumb from each edge. */
+  .scale::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1.5px;
+    top: calc(50% - 8px);
+    height: 16px;
+    pointer-events: none;
+    background: linear-gradient(to right, var(--ink) var(--level), #ffffff40 var(--level));
+    mask-image: repeating-linear-gradient(to right, #000 0 1.5px, transparent 1.5px 5px);
+  }
+
+  .scale input::-webkit-slider-thumb {
+    appearance: none;
+    width: 3px;
+    height: 26px;
+    border-radius: 2px;
+    background: var(--signal);
+  }
+
+  .scale input::-moz-range-track,
+  .scale input::-moz-range-progress {
+    background: transparent;
+  }
+
+  .scale input::-moz-range-thumb {
+    width: 3px;
+    height: 26px;
+    border: none;
+    border-radius: 2px;
+    background: var(--signal);
+  }
+}
+
+.label {
+  justify-content: space-between;
+  padding-inline: .25rem;
+  font-size: .93rem;
+}
+
+.label span {
+  color: var(--quiet);
+  font-size: .84rem;
+}
+
+.choices {
+  flex-wrap: wrap;
+  margin-top: .625rem;
+  padding: .25rem;
+  border-radius: 1rem;
+  background: var(--muted-surface);
+}
+
+.choices button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: .25rem .45rem;
+  border-radius: .75rem;
+  font-size: .88rem;
+}
+
+.choices button[aria-pressed=true] {
+  background-color: var(--stroke);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel button:hover:not(:disabled) { background-color: var(--hover); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: spin 1s linear infinite; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }

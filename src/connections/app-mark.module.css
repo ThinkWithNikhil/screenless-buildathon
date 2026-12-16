@@ -1,0 +1,10 @@
+.mark {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  border-radius: 25%;
+  corner-shape: squircle;
+  /* A single edge keeps both white and near-black brand tiles legible. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 7%), 0 0 0 1px rgb(255 255 255 / 9%);
+  forced-color-adjust: none;
+}

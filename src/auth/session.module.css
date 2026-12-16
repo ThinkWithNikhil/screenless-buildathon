@@ -1,0 +1,29 @@
+.account {
+  margin-bottom: 16px;
+  padding-inline: 4px;
+  font-size: 15px;
+}
+.account > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account svg, .account button, .locked svg { color: var(--tint); }
+.account p { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.account small {
+  display: block;
+  color: var(--quiet);
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+.account button { min-height: 44px; flex: none; font-size: 14px; }
+.account [role=alert] { color: #ffaaaa; margin-top: 8px; font-size: 14px; }
+main.locked {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  overflow: auto;
+  text-align: center;
+}
+.locked [role=status] { display: grid; justify-items: center; gap: 14px; padding: 20px; }
+.locked h1 { font-size: 24px; font-weight: 575; letter-spacing: -.04em; }
+.locked button { margin-top: 8px; background: var(--ink); color: var(--paper); }

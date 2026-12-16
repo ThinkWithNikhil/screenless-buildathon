@@ -1,0 +1,52 @@
+main.display {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+}
+.mark {
+  color: white;
+  width: clamp(44px, 6vmin, 64px);
+  height: auto;
+  overflow: visible;
+}
+.noScript {
+  position: absolute;
+  top: calc(50% + 44px);
+  text-align: center;
+  padding-inline: 18px;
+}
+footer.rail {
+  display: flex;
+  justify-content: space-between;
+}
+.retry {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark path {
+    animation: align .32s var(--ease), breathe 2.2s ease-in-out .5s infinite;
+  }
+  .mark path:last-child { --start: 1.75px; }
+  @keyframes align {
+    from {
+      stroke-dasharray: .1 2.4;
+      stroke-width: 1.15;
+      transform: translateX(var(--start, -1.75px));
+      opacity: .65;
+    }
+    to { stroke-dasharray: 2.5 0; stroke-width: 4.5; transform: translateX(0); }
+  }
+  @keyframes breathe {
+    50% { opacity: .55; }
+  }
+  /* Only the recovery link waits. It works even if hydration never starts. */
+  .retry { animation: recovery 8s step-end backwards; }
+  @keyframes recovery {
+    from { visibility: hidden; }
+  }
+}

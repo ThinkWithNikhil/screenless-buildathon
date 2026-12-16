@@ -1,0 +1,44 @@
+/* Keep the native player and its fullscreen controls unobstructed. */
+.sl-video-player {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  background: #080808;
+}
+.sl-video-player iframe {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+.sl-video-player[data-fallback=true] {
+  display: grid;
+  place-items: center;
+  min-height: 104px;
+  aspect-ratio: auto;
+  padding: 15px 10px;
+  border-radius: 13px;
+  background: var(--muted-surface);
+}
+.sl-video-fallback {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  color: var(--quiet);
+  font: 455 14px/1.4 var(--font-sans);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sl-video-fallback a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 525;
+}
+.sl-video-fallback a:hover { text-decoration: underline; text-underline-offset: 3px; }

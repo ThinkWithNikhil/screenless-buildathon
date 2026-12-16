@@ -1,0 +1,12 @@
+.sl-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* A small, static tile with one noise channel and constant low alpha
+     softens 8-bit banding without a full-viewport filter or blend layer. */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .035'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,
+      #010102 0%, #080404 30%, #180906 51%, #351309 65%,
+      #66240b 76%, #a3400d 85%, #df660e 93%, #ffa226 100%);
+}
